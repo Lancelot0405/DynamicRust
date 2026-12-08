@@ -20,7 +20,10 @@ pick which tool to use before hitting a wall.
   toggled like the existing CPU · RAM readout.
 - **Expanded island:** a new 5th panel "AI" with all four windows as bars, the reset
   countdown for each, and how fresh the data is.
-- Works on Windows (primary), Linux and macOS, through the shared `src/ui.rs`.
+- **Target: the user's own Fedora Linux machine**, with `claude` and `codex` run natively in a
+  terminal (not in a container or VS Code's extension panel). Parsers, data model and UI live in
+  shared code (`src/ui.rs`, a new platform-neutral module), so Windows/macOS get most of it for free,
+  but only Linux is built, tested end to end and supported in this scope.
 
 ## Non-goals
 
@@ -29,6 +32,9 @@ pick which tool to use before hitting a wall.
 - Usage done only on claude.ai web: it is shared with the Claude Code limit, but the
   number only refreshes when Claude Code next runs. Shown as "updated N min ago", not fixed.
 - Low-limit alert popups (option ③ in the discussion). Possible follow-up, not in this scope.
+- Windows- and macOS-specific Connect work: Git Bash/PowerShell quoting, the MSIX execution alias,
+  macOS bundle paths. Code must still compile and pass clippy on those targets (the Connect button may
+  be Linux-only there), and the notes below on those platforms are kept for a later round.
 
 ## Anti-goals (a failure even if it works)
 
@@ -51,7 +57,10 @@ pick which tool to use before hitting a wall.
 - Windows release builds use `windows_subsystem = "windows"` and a single-instance mutex
   (`win_app.rs`). The CLI mode must run **before** the mutex and any window/UI setup, and must
   work when launched with piped stdin/stdout by Claude Code (Git Bash or PowerShell).
-- Both the portable `.exe` and the MSIX/Store build must be able to serve as the status line command.
+- On Linux, Claude Code runs the status line command through the user's shell; the absolute path of
+  the running binary (`/proc/self/exe`) is used, single-quoted if it contains spaces.
+- The Linux release ships as a portable binary (`rustamic` from a tarball). If it is moved, the
+  re-point-on-start rule below applies.
 - `PRIVACY.md` must be updated: the app now reads two local files (below); still nothing leaves the device.
 
 ## Approaches considered
